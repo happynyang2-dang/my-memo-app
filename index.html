@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="MyMemo - PWA 기반 오프라인 메모장 앱">
+  <meta name="theme-color" content="#4A90D9">
+
+  <!-- PWA Manifest -->
+  <link rel="manifest" href="manifest.json">
+
+  <!-- iOS 지원 -->
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="MyMemo">
+  <link rel="apple-touch-icon" href="icons/icon-192x192.png">
+
+  <!-- 스타일시트 -->
+  <link rel="stylesheet" href="css/style.css">
+
+  <title>MyMemo</title>
+</head>
+<body>
+  <!-- 헤더 영역 -->
+  <header class="header">
+    <h1 class="header__title">MyMemo</h1>
+    <button class="header__menu-btn" id="menuBtn" aria-label="더보기 메뉴">
+      ⋮
+    </button>
+  </header>
+
+  <!-- 검색 영역 -->
+  <section class="search-section">
+    <input
+      type="text"
+      class="search-input"
+      id="searchInput"
+      placeholder="메모 검색..."
+      aria-label="메모 검색"
+    >
+  </section>
+
+  <!-- 필터 버튼 영역 -->
+  <section class="filter-section">
+    <button class="filter-btn active" id="filterAllBtn">전체</button>
+    <button class="filter-btn" id="filterImportantBtn">비밀</button>
+    <button class="filter-btn" id="filterFavoriteBtn">즐겨찾기</button>
+    <select class="sort-select" id="sortSelect" aria-label="정렬 순서">
+      <option value="newest">최신순</option>
+      <option value="oldest">오래된순</option>
+    </select>
+  </section>
+
+  <!-- 메인 콘텐츠 영역 -->
+  <main class="main">
+    <!-- 메모 목록 -->
+    <section class="memo-list" id="memoList" aria-label="메모 목록">
+      <!-- 메모 카드들이 동적으로 추가됨 -->
+    </section>
+  </main>
+
+  <!-- 메모 추가 버튼 -->
+  <button class="fab" id="addMemoBtn" aria-label="새 메모 추가">
+    +
+  </button>
+
+  <!-- 더보기 메뉴 (숨김 상태) -->
+  <aside class="menu-overlay hidden" id="menuOverlay">
+    <nav class="menu">
+      <button class="menu__item" id="exportBtn">메모 내보내기</button>
+      <button class="menu__item" id="importBtn">메모 가져오기</button>
+      <hr class="menu__divider">
+      <div class="menu__item menu__item--submenu">
+        <span>글자 크기</span>
+        <div class="font-size-options">
+          <button class="font-size-btn" data-size="small">작게</button>
+          <button class="font-size-btn active" data-size="medium">보통</button>
+          <button class="font-size-btn" data-size="large">크게</button>
+        </div>
+      </div>
+      <hr class="menu__divider">
+      <button class="menu__item" id="darkModeBtn">다크모드</button>
+      <hr class="menu__divider">
+      <button class="menu__item" id="changePasswordBtn">비밀번호 변경</button>
+    </nav>
+  </aside>
+
+  <!-- 메모 작성/수정 모달 -->
+  <div class="modal hidden" id="memoModal">
+    <div class="modal__content">
+      <header class="modal__header">
+        <button class="modal__back-btn" id="modalBackBtn" aria-label="뒤로가기">←</button>
+        <h2 class="modal__title" id="modalTitle">새 메모</h2>
+        <button class="modal__save-btn" id="modalSaveBtn">저장</button>
+      </header>
+      <div class="modal__body">
+        <textarea
+          class="memo-textarea"
+          id="memoTextarea"
+          placeholder="메모를 입력하세요..."
+          aria-label="메모 내용"
+        ></textarea>
+      </div>
+    </div>
+  </div>
+
+  <!-- 메모 상세보기 모달 -->
+  <div class="modal hidden" id="detailModal">
+    <div class="modal__content">
+      <header class="modal__header">
+        <button class="modal__back-btn" id="detailBackBtn" aria-label="뒤로가기">←</button>
+        <h2 class="modal__title">메모 상세</h2>
+        <button class="modal__favorite-btn" id="detailFavoriteBtn" aria-label="즐겨찾기">♡</button>
+        <button class="modal__important-btn" id="detailImportantBtn" aria-label="비밀 표시">☆</button>
+      </header>
+      <div class="modal__body">
+        <div class="detail-content" id="detailContent"></div>
+      </div>
+      <footer class="modal__footer">
+        <button class="modal__action-btn" id="detailEditBtn">수정</button>
+        <button class="modal__action-btn" id="detailDeleteBtn">삭제</button>
+        <button class="modal__action-btn" id="detailShareBtn">공유</button>
+        <button class="modal__action-btn" id="detailCopyBtn">복사</button>
+      </footer>
+    </div>
+  </div>
+
+  <!-- 비밀번호 모달 -->
+  <div class="password-modal hidden" id="passwordModal">
+    <div class="password-modal__content">
+      <h3 class="password-modal__title" id="passwordModalTitle">비밀번호 입력</h3>
+      <p class="password-modal__desc" id="passwordModalDesc">비밀 메모에 접근하려면 비밀번호를 입력하세요.</p>
+      <input
+        type="password"
+        class="password-modal__input"
+        id="passwordInput"
+        placeholder="비밀번호 (4자리 이상)"
+        maxlength="20"
+        aria-label="비밀번호"
+      >
+      <input
+        type="password"
+        class="password-modal__input hidden"
+        id="passwordConfirmInput"
+        placeholder="비밀번호 확인"
+        maxlength="20"
+        aria-label="비밀번호 확인"
+      >
+      <div class="password-modal__buttons">
+        <button class="password-modal__btn password-modal__btn--cancel" id="passwordCancelBtn">취소</button>
+        <button class="password-modal__btn password-modal__btn--confirm" id="passwordConfirmBtn">확인</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 파일 가져오기용 숨김 input -->
+  <input type="file" id="fileInput" accept=".json" class="hidden">
+
+  <!-- JavaScript -->
+  <script src="js/app.js"></script>
+</body>
+</html>
